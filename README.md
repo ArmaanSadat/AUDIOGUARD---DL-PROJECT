@@ -7,7 +7,7 @@ Deep Learning (CDS301) project, School of Computing and Data Science, Sai Univer
 | | |
 |---|---|
 | **Live deployment** | |
-| **Source code** | `<repository URL>` |
+| **Source code** | `https://github.com/ArmaanSadat/AUDIOGUARD---DL-PROJECT` |
 | **Local demo** | `make serve`, then open <http://localhost:8000> (API docs at `/docs`) |
 
 > AudioGuard is a research prototype. Its output is a statistical estimate, not forensic proof or an identity claim.
@@ -80,8 +80,8 @@ These findings are indicative only: reduced data, 3 epochs and small evaluation 
 Requires Python 3.10+.
 
 ```bash
-git clone <repository URL>
-cd AudioGuard
+git clone https://github.com/ArmaanSadat/AUDIOGUARD---DL-PROJECT
+cd AUDIOGUARD---DL-PROJECT
 python -m venv .venv && source .venv/bin/activate     # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
