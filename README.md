@@ -6,7 +6,7 @@ Deep Learning (CDS301) project, School of Computing and Data Science, Sai Univer
 
 | | |
 |---|---|
-| **Live deployment** | |
+| **Live deployment** | |https://audioguard-dl-project.onrender.com/
 | **Source code** | `https://github.com/ArmaanSadat/AUDIOGUARD---DL-PROJECT` |
 | **Local demo** | `make serve`, then open <http://localhost:8000> (API docs at `/docs`) |
 
