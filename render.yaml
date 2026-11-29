@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: audioguard
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: AUDIOGUARD_CKPT
+        value: /app/experiments/smoke/best.pt
+      - key: AUDIOGUARD_DEVICE
+        value: cpu
+      - key: AUDIOGUARD_MAX_MB
+        value: 20
+      - key: AUDIOGUARD_MAX_SECONDS
+        value: 120
+      - key: AUDIOGUARD_MAX_CONCURRENT
+        value: 2

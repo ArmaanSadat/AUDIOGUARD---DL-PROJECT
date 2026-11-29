@@ -14,7 +14,13 @@ COPY frontend ./frontend
 COPY configs ./configs
 RUN useradd -m app && chown -R app /app
 USER app
-ENV AUDIOGUARD_CKPT=/models/best.pt
+RUN mkdir -p /app/data /app/experiments/smoke \
+ && python -m src.data.synthetic --root data/synthetic --n-sources 60 --out data/synthetic_manifest.csv \
+ && python -m src.training.train --config configs/experiments/smoke_synthetic.yaml \
+      --manifest data/synthetic_manifest.csv --out experiments/smoke \
+ && rm -rf /app/data/synthetic
+ENV AUDIOGUARD_CKPT=/app/experiments/smoke/best.pt
+ENV AUDIOGUARD_DEVICE=cpu
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')" || exit 1
-CMD ["python", "-m", "uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import os,urllib.request as u; p=os.getenv('PORT','8000'); u.urlopen(f'http://127.0.0.1:{p}/health')" || exit 1
+CMD ["sh", "-c", "python -m uvicorn backend.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
