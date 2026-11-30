@@ -15,7 +15,7 @@ audit:
 	$(PY) -m src.data.audit --manifest $(MANIFEST) --out reports/audit --hash
 
 serve:
-	AUDIOGUARD_CKPT=$${AUDIOGUARD_CKPT:-experiments/smoke/best.pt} $(PY) -m uvicorn backend.app:app --port 8000
+	AUDIOGUARD_CKPT=$${AUDIOGUARD_CKPT:-experiments/expA_cnn_bilstm_attn/best.pt} $(PY) -m uvicorn backend.app:app --port 8000
 
 # collect every experiments/**/results.json (+ ablation tables) into one Markdown summary
 report:

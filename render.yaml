@@ -7,7 +7,9 @@ services:
     healthCheckPath: /health
     envVars:
       - key: AUDIOGUARD_CKPT
-        value: /app/experiments/smoke/best.pt
+        value: /tmp/audioguard_best.pt
+      - key: AUDIOGUARD_CKPT_URL
+        sync: false
       - key: AUDIOGUARD_DEVICE
         value: cpu
       - key: AUDIOGUARD_MAX_MB

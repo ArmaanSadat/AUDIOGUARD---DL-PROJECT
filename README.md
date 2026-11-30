@@ -98,16 +98,18 @@ Train a synthetic smoke model (checks the software path only, not model quality)
 make smoke           # writes experiments/smoke/best.pt
 ```
 
-Start the app with a checkpoint:
+Start the app with a real-data checkpoint. The synthetic smoke model is not used as a fallback:
 
 ```bash
-AUDIOGUARD_CKPT=experiments/reduced_asvspoof/expA_cnn_bilstm/best.pt make serve
+AUDIOGUARD_CKPT=experiments/expA_cnn_bilstm_attn/best.pt make serve
 # or: AUDIOGUARD_CKPT=... uvicorn backend.app:app --port 8000
 ```
 
-Then open <http://localhost:8000>, drop in a WAV, FLAC, OGG or MP3 file and press **Analyse**.
+Then open <http://localhost:8000>, drop in a WAV, FLAC, OGG or MP3 file and press **Analyse**. Without a trained checkpoint, `/health` reports a degraded service and predictions return `503`.
 
 ### Docker
+
+For a local checkpoint:
 
 ```bash
 docker build -t audioguard .
@@ -115,13 +117,16 @@ docker run -p 8000:8000 -v $PWD/experiments/expA:/models:ro \
   -e AUDIOGUARD_CKPT=/models/best.pt audioguard
 ```
 
+For Render or Docker deployments without a mounted model file, publish `audioguard_best.pt` as an asset on a **public GitHub Release** and set `AUDIOGUARD_CKPT_URL` to its HTTPS release-download URL, for example `https://github.com/ArmaanSadat/AUDIOGUARD---DL-PROJECT/releases/download/<tag>/audioguard_best.pt`. The service downloads it at startup (maximum 512 MiB) and loads it from `AUDIOGUARD_CKPT`. In Render, set the URL in the service's environment settings and redeploy. The GPU notebook downloads `audioguard_best.pt` after training for this purpose; model weights are deliberately not committed to Git. Verify `/health` reports `model_loaded: true` and `/model-info` shows the expected model after deployment.
+
 The Dockerfile (CPU-only PyTorch, non-root user, health check) and the GitHub Actions workflow are written but have not yet been executed.
 
 ### Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AUDIOGUARD_CKPT` | `experiments/best.pt` | Checkpoint to load |
+| `AUDIOGUARD_CKPT` | `/tmp/audioguard_best.pt` | Local checkpoint path |
+| `AUDIOGUARD_CKPT_URL` | unset | Optional HTTPS URL for a public GitHub Release asset; downloaded at startup |
 | `AUDIOGUARD_MAX_MB` | 20 | Maximum upload size |
 | `AUDIOGUARD_MAX_SECONDS` | 120 | Maximum audio duration |
 | `AUDIOGUARD_MAX_CONCURRENT` | 2 | Parallel inference slots (extra requests get 503) |

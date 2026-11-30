@@ -19,10 +19,12 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.checkpoint_download import download_checkpoint
 from src.inference import Detector, InputError, SUPPORTED_FORMATS
 
 ROOT = Path(__file__).resolve().parents[1]
-CKPT = os.environ.get("AUDIOGUARD_CKPT", str(ROOT / "experiments" / "best.pt"))
+CKPT = os.environ.get("AUDIOGUARD_CKPT", "/tmp/audioguard_best.pt")
+CKPT_URL = os.environ.get("AUDIOGUARD_CKPT_URL", "").strip()
 MAX_BYTES = int(float(os.environ.get("AUDIOGUARD_MAX_MB", "20")) * 1024 * 1024)
 MAX_SECONDS = float(os.environ.get("AUDIOGUARD_MAX_SECONDS", "120"))
 MAX_CONCURRENT = int(os.environ.get("AUDIOGUARD_MAX_CONCURRENT", "2"))
@@ -43,7 +45,8 @@ _state: dict = {"detector": None, "error": None}
 
 def _load() -> None:
     try:
-        _state["detector"] = Detector(CKPT, DEVICE, MAX_SECONDS)  # model loaded ONCE
+        ckpt_path = download_checkpoint(CKPT_URL, CKPT) if CKPT_URL else CKPT
+        _state["detector"] = Detector(ckpt_path, DEVICE, MAX_SECONDS)  # model loaded ONCE
         _state["error"] = None
     except Exception as e:  # noqa: BLE001
         _state["detector"], _state["error"] = None, f"{type(e).__name__}: {e}"

@@ -1,6 +1,4 @@
-# Serves the AudioGuard API + UI. Mount a research-trained checkpoint; never bake data into the image.
-#   docker build -t audioguard .
-#   docker run -p 8000:8000 -v $PWD/experiments/expA:/models:ro -e AUDIOGUARD_CKPT=/models/best.pt audioguard
+# Serves the AudioGuard API + UI. Configure AUDIOGUARD_CKPT_URL to a public GitHub Release model asset.
 FROM python:3.11-slim
 RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -14,12 +12,7 @@ COPY frontend ./frontend
 COPY configs ./configs
 RUN useradd -m app && chown -R app /app
 USER app
-RUN mkdir -p /app/data /app/experiments/smoke \
- && python -m src.data.synthetic --root data/synthetic --n-sources 60 --out data/synthetic_manifest.csv \
- && python -m src.training.train --config configs/experiments/smoke_synthetic.yaml \
-      --manifest data/synthetic_manifest.csv --out experiments/smoke \
- && rm -rf /app/data/synthetic
-ENV AUDIOGUARD_CKPT=/app/experiments/smoke/best.pt
+ENV AUDIOGUARD_CKPT=/tmp/audioguard_best.pt
 ENV AUDIOGUARD_DEVICE=cpu
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import os,urllib.request as u; p=os.getenv('PORT','8000'); u.urlopen(f'http://127.0.0.1:{p}/health')" || exit 1
