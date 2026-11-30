@@ -1,6 +1,7 @@
 """Download a stratified random SAMPLE of In-the-Wild straight from the 8 GB zip on Hugging Face (HTTP range reads),
 for low-resource runs. Produces <out>/release_in_the_wild/{meta.csv, *.wav} that adapters.in_the_wild() reads.
-Usage: python scripts/fetch_itw_sample.py --out ~/ds/ITW --per-class 300 [--resume]
+Usage: python scripts/fetch_itw_sample.py --out ~/ds/ITW --per-class 300
+Re-running with the same arguments resumes automatically by keeping downloaded files.
 Third-party-hosted copy of the Fraunhofer dataset (licence discrepancy: see docs/DATASETS.md). Evaluation only."""
 import argparse, io, random, zipfile, pandas as pd, time
 from pathlib import Path
