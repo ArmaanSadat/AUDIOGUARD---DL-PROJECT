@@ -1,0 +1,26 @@
+# Experiment E (recommended on a GPU): fine-tune WavLM on ASVspoof 2019 LA + a speaker-disjoint part of In-the-Wild.
+# Goal: detect modern AI voices. Evaluated on held-out In-the-Wild SPEAKERS and on the official LA eval.
+# data.never_train is emptied ON PURPOSE: ITW train/dev are used for learning here; ITW test speakers never are.
+# Needs data/manifest_itw_mixed.csv  (python scripts/make_itw_split.py ...) and `pip install transformers`.
+experiment:
+  name: expE_itw_wavlm_finetune
+  train: {dataset: [ASVspoof2019_LA, InTheWild], partition: [train]}
+  dev:   {dataset: [ASVspoof2019_LA, InTheWild], partition: [dev]}
+  tests:
+    itw_test: {dataset: [InTheWild], partition: [test]}
+    la_eval:  {dataset: [ASVspoof2019_LA], partition: [eval]}
+data:
+  never_train: []
+model:
+  name: wavlm
+  pretrained: {name: microsoft/wavlm-base, freeze: false}
+audio:
+  clip_seconds: 4.0
+  max_windows: 4
+training:
+  epochs: 8
+  batch_size: 16
+  lr: 3.0e-5
+  patience: 3
+  num_workers: 2
+  dev_max_windows: 1

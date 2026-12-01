@@ -1,0 +1,19 @@
+# Experiment E (CPU / Mac friendly): the small CNN-BiLSTM-Attention model trained on ASVspoof 2019 LA + a
+# speaker-disjoint part of In-the-Wild. Weaker than WavLM on modern fakes, but runs on a laptop CPU.
+experiment:
+  name: expE_itw_cnn
+  train: {dataset: [ASVspoof2019_LA, InTheWild], partition: [train]}
+  dev:   {dataset: [ASVspoof2019_LA, InTheWild], partition: [dev]}
+  tests:
+    itw_test: {dataset: [InTheWild], partition: [test]}
+    la_eval:  {dataset: [ASVspoof2019_LA], partition: [eval]}
+data:
+  never_train: []
+model:
+  name: cnn_bilstm_attn
+audio:
+  clip_seconds: 2.0
+  max_windows: 4
+training:
+  epochs: 12
+  patience: 4

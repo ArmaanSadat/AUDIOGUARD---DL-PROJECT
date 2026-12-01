@@ -190,7 +190,7 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--manifest")
     ap.add_argument("--out")
-    ap.add_argument("--set", nargs="*", default=[], help="overrides, e.g. model.name=cnn")
+    ap.add_argument("--set", nargs="*", action="extend", default=[], help="overrides, e.g. --set model.name=cnn training.epochs=10 (repeating --set also works)")
     a = ap.parse_args()
     cfg = load_config(a.config, a.set)
     manifest = load_manifest(a.manifest or cfg["paths"]["manifest"])
